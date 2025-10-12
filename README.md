@@ -1,2 +1,0 @@
-# camiones-app
-Trucks
