@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gestión de Camiones — Calendario mensual (1→fin)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M3 16.5V7.5C3 6.12 4.12 5 5.5 5H8L10 7H18.5C19.88 7 21 8.12 21 9.5V16.5C21 17.88 19.88 19 18.5 19H5.5C4.12 19 3 17.88 3 16.5Z" stroke="#60a5fa" stroke-width="1.3"/>
+      <circle cx="7.5" cy="18" r="2" fill="#22c55e"/>
+      <circle cx="16.5" cy="18" r="2" fill="#22c55e"/>
+    </svg>
+    <h1>Gestión de Camiones — Calendario mensual (1→fin)</h1>
+  </div>
+  <div class="kpis" id="top-kpis">
+    <div class="kpi"><small>Ingresos (día)</small><b id="kpi-day-income">$0.00</b></div>
+    <div class="kpi"><small>Pago motorista (día)</small><b id="kpi-day-driver">$0.00</b></div>
+    <div class="kpi"><small>Neto (día)</small><b id="kpi-day-net">$0.00</b></div>
+  </div>
+  <div class="toolbar">
+    <button class="btn primary" id="btn-backup">Respaldo</button>
+    <button class="btn" id="btn-restore">Restaurar</button>
+    <button class="btn warn" id="btn-reset-week">Reiniciar semana</button>
+    <button class="btn" id="btn-pull">🔄 Bajar (Pull)</button>
+    <button class="btn" id="btn-push">⬆️ Subir (Push)</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="camiones">Camiones</button>
+  <button class="tab" data-tab="gastos">Gastos</button>
+  <button class="tab" data-tab="iva">IVA</button>
+</div>
+
+<main>
+  <!-- CAMIONES -->
+  <section id="tab-camiones" class="tab-panel">
+    <div class="grid">
+      <div class="panel">
+        <div class="row" style="justify-content:space-between; align-items:center">
+          <h2>Calendario de viajes (mes calendario 1→fin)</h2>
+          <div class="row">
+            <button class="btn" id="op-prev">◀</button>
+            <div class="pill" id="op-label">Mes</div>
+            <button class="btn" id="op-next">▶</button>
+          </div>
+        </div>
+        <div class="calendar" id="op-calendar"></div>
+        <div class="totals" id="op-totals"></div>
+      </div>
+      <div class="panel">
+        <div class="row" style="justify-content:space-between; align-items:center">
+          <h2>Camiones</h2>
+          <button class="btn primary" id="add-truck">Agregar camión</button>
+        </div>
+        <div class="list" id="truck-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GASTOS -->
+  <section id="tab-gastos" class="tab-panel hidden">
+    <div class="grid">
+      <div class="panel">
+        <div class="row" style="justify-content:space-between; align-items:center">
+          <h2>Gastos (ciclo 1→fin)</h2>
+          <div class="row">
+            <button class="btn" id="ex-prev">◀</button>
+            <div class="pill" id="ex-label">Mes</div>
+            <button class="btn" id="ex-next">▶</button>
+          </div>
+        </div>
+        <div class="split">
+          <div class="panel" style="padding:10px">
+            <div class="row" style="justify-content:space-between; align-items:center">
+              <h3 style="margin:0">Categorías</h3>
+              <button class="btn primary" id="add-cat">+ Categoría</button>
+            </div>
+            <div class="cats" id="cat-list"></div>
+          </div>
+          <div class="panel" style="padding:10px">
+            <h3 style="margin-top:0" id="cat-title">Selecciona una categoría</h3>
+            <div class="row">
+              <label>Fecha</label><input type="date" id="ex-date">
+              <label>Monto ($)</label><input type="number" step="0.01" id="ex-amount" placeholder="0.00">
+              <label>Nota</label><input type="text" id="ex-note" placeholder="Detalle">
+              <button class="btn primary" id="add-expense">Agregar</button>
+            </div>
+            <div style="margin-top:8px; overflow:auto; max-height:340px">
+              <table class="table" id="expense-table">
+                <thead><tr><th>Fecha</th><th>Nota</th><th class="right">Monto</th><th></th></tr></thead>
+                <tbody></tbody>
+                <tfoot><tr><th colspan="2" class="right">Total mes</th><th class="right" id="ex-total">$0.00</th><th></th></tr></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Totales por categoría (mes)</h2>
+        <table class="table" id="cat-totals">
+          <thead><tr><th>Categoría</th><th class="right">Total ($)</th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr><th class="right">Total global</th><th class="right" id="cat-grand">$0.00</th></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- IVA -->
+  <section id="tab-iva" class="tab-panel hidden">
+    <div class="grid">
+      <div class="panel">
+        <div class="row" style="justify-content:space-between; align-items:center">
+          <h2>IVA (13%) — Selecciona categorías que generan IVA</h2>
+          <div class="row">
+            <button class="btn" id="iv-prev">◀</button>
+            <div class="pill" id="iv-label">Mes</div>
+            <button class="btn" id="iv-next">▶</button>
+          </div>
+        </div>
+        <div class="list" id="iva-cats"></div>
+      </div>
+      <div class="panel">
+        <div class="row" style="justify-content:space-between; align-items:center">
+          <h2>Resumen mensual (1→fin)</h2>
+          <button class="btn primary" id="btn-copy-iva">Copiar resumen</button>
+        </div>
+        <table class="table" id="iva-table">
+          <thead><tr><th>Concepto</th><th class="right">Base ($)</th><th class="right">IVA 13% ($)</th><th class="right">Total con IVA ($)</th></tr></thead>
+          <tbody></tbody>
+          <tfoot><tr><th class="right">Totales</th><th class="right" id="iva-base">$0.00</th><th class="right" id="iva-tax">$0.00</th><th class="right" id="iva-gross">$0.00</th></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="footer">Zona horaria: America/El_Salvador • Sync optimizada • Delegación para “Agregar camión”.</div>
+
+<!-- Indicador de sync -->
+<div id="sync-indicator" class="sync-indicator"><span class="sync-dot"></span><span id="sync-msg">Listo</span></div>
+
+<input type="file" id="restore-file" class="hidden" accept="application/json" />
+
+<script src="app.js"></script>
+</body>
+</html>
